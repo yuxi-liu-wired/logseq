@@ -3679,7 +3679,7 @@
                                                                         #js [#js [1 "content" nil]]
                                                                         #js []))
                                          sync-upload/<snapshot-upload-body (fn [rows] (p/resolved {:body rows :encoding nil}))
-                                         sync-temp-sqlite/cleanup-temp-sqlite! (fn [_temp] nil)
+                                         sync-temp-sqlite/<cleanup-temp-sqlite! (fn [_temp] nil)
                                          worker-util/post-message (fn [& _] nil)]
                            (sync-upload/upload-graph! test-repo))
                          (p/then (fn [_]

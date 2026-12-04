@@ -370,7 +370,7 @@
                         sync-apply/clear-pending-txs! (fn [repo] (record! :clear-pending-txs repo))
                         client-op/reset-local-tx (fn [repo] (record! :reset-local-tx repo))
                         client-op/add-all-exists-asset-as-ops (fn [repo] (record! :add-asset-ops repo))
-                        sync-temp-sqlite/cleanup-temp-sqlite! (fn [temp] (record! :cleanup temp))]
+                        sync-temp-sqlite/<cleanup-temp-sqlite! (fn [temp] (record! :cleanup temp) nil)]
           (<outcome #(sync-upload/upload-graph! "repo-1")))
         (p/then (fn [outcome] {:outcome outcome :calls @calls* :printed @printed*}))
         (p/finally (fn [] (set! *print-fn* original-print-fn))))))
