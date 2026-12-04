@@ -5,9 +5,12 @@ directories:
   buildResources: .
   output: dist
 
+afterPack: ./electron-builder-after-pack.cjs
+
 files:
   - "**/*"
   - "!dist/**"
+  - "!electron-builder-after-pack.cjs"
   - "!mobile/**"
   - "!android/**"
   - "!ios/**"
