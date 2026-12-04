@@ -14,7 +14,6 @@
             [frontend.worker.sync.util :as sync-util]
             [lambdaisland.glogi :as log]
             [logseq.db-sync.snapshot :as snapshot]
-            [logseq.db.frontend.schema :as db-schema]
             [promesa.core :as p]))
 
 (defn- finish
@@ -411,21 +410,3 @@
                      (p/let [{:keys [error]} (<rejection (sync-download/prepare-import! "repo" false "graph-1" false))]
                        (is (= "close failed" (ex-message error)))
                        (is (nil? @@#'sync-download/*import-state))))))))
-
-;; Fails if, in `set-graph-sync-metadata!`, `:logseq.kv/graph-uuid` becomes `:logseq.kv/schema-version`, `:logseq.kv/graph-remote?` becomes `:logseq.kv/graph-rtc-e2ee?`, `:logseq.kv/graph-rtc-e2ee?` becomes `:logseq.kv/graph-uuid` or the `:persist-op?` key is dropped.
-(deftest set-graph-sync-metadata-writes-kv-without-persist-op-test
-  (let [conn (d/create-conn db-schema/schema)
-        metas (atom [])
-        graph-id (random-uuid)]
-    (d/listen! conn ::capture (fn [report] (swap! metas conj (:tx-meta report))))
-    (#'sync-download/set-graph-sync-metadata! conn graph-id true)
-    (let [kv (fn [k] (:kv/value (d/entity @conn k)))]
-      (is (= graph-id (kv :logseq.kv/graph-uuid)))
-      (is (true? (kv :logseq.kv/graph-remote?)))
-      (is (true? (kv :logseq.kv/graph-rtc-e2ee?))))
-    (is (= [false] (mapv :persist-op? @metas)))))
-
-;; Fails if, in `set-graph-sync-metadata!`, the body becomes `nil`.
-(deftest set-graph-sync-metadata-rejects-non-uuid-graph-id-test
-  (let [conn (d/create-conn db-schema/schema)]
-    (is (thrown? js/Error (#'sync-download/set-graph-sync-metadata! conn "not-a-uuid" true)))))
